@@ -1,0 +1,18 @@
+{
+  "name": "Fala Brasil — Beginner Brazilian Portuguese",
+  "short_name": "Fala Brasil",
+  "description": "Interactive beginner Brazilian Portuguese learning studio tailored for personal tutor homework, speed drills, live conversation, and offline audio shadowing.",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#FBF8F1",
+  "theme_color": "#0B6E46",
+  "icons": [
+    {
+      "src": "./icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}

@@ -1,0 +1,205 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Fala Brasil — Beginner Brazilian Portuguese</title>
+  <meta name="description" content="Interactive beginner web app for learning authentic Brazilian Portuguese with native audio, spaced-repetition flashcards, pronunciation studio, and real-life dialogues.">
+  <meta name="theme-color" content="#0B6E46">
+  <link rel="icon" type="image/svg+xml" href="icon.svg">
+  <link rel="apple-touch-icon" href="icon.svg">
+  <link rel="manifest" href="manifest.json">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <a href="#main-content" class="skip-link">Skip to main content</a>
+
+  <!-- Screen reader live regions -->
+  <div id="audio-live-status" class="sr-only" aria-live="polite" aria-atomic="true"></div>
+  <div id="app-live-status" class="sr-only" aria-live="polite" aria-atomic="true"></div>
+
+  <div class="app-shell">
+    <!-- Sidebar Navigation (Desktop) / Bottom Tab Bar (Mobile) -->
+    <aside class="sidebar" aria-label="Primary navigation">
+      <div class="brand">
+        <div class="brand-emblem" aria-hidden="true">
+          <svg viewBox="0 0 40 40" width="36" height="36" fill="none">
+            <rect width="40" height="40" rx="11" fill="#0B6E46"/>
+            <polygon points="20,6 35,20 20,34 5,20" fill="#F2B705"/>
+            <circle cx="20" cy="20" r="6.8" fill="#133A6E"/>
+            <path d="M13.8 18.8C17.5 17.5 22.8 18.2 26.4 20.6" stroke="#FFFFFF" stroke-width="1.6" stroke-linecap="round"/>
+          </svg>
+        </div>
+        <div class="brand-text">
+          <span class="brand-title">Fala Brasil</span>
+          <span class="brand-subtitle">Brazilian Portuguese</span>
+        </div>
+      </div>
+
+      <nav class="nav-list" aria-label="App sections">
+        <button type="button" class="nav-item is-active" data-view="learn" aria-current="page">
+          <span class="nav-icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>
+          </span>
+          <span class="nav-label">Learn</span>
+        </button>
+
+        <button type="button" class="nav-item" data-view="fasttrack">
+          <span class="nav-icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>
+          </span>
+          <span class="nav-label">Fast-Track</span>
+          <span class="nav-badge nav-badge-green">5m</span>
+        </button>
+
+        <button type="button" class="nav-item" data-view="homework">
+          <span class="nav-icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg>
+          </span>
+          <span class="nav-label">Homework</span>
+          <span class="nav-badge nav-badge-gold" id="nav-hw-badge">Tutor</span>
+        </button>
+
+        <button type="button" class="nav-item" data-view="flashcards">
+          <span class="nav-icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 10h18"/></svg>
+          </span>
+          <span class="nav-label">Flashcards</span>
+          <span class="nav-badge" id="nav-due-badge" hidden>0</span>
+        </button>
+
+        <button type="button" class="nav-item" data-view="dialogues">
+          <span class="nav-icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+          </span>
+          <span class="nav-label">Conversar</span>
+        </button>
+
+        <button type="button" class="nav-item" data-view="sounds">
+          <span class="nav-icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/><path d="M19.07 4.93a10 10 0 0 1 0 14.14"/></svg>
+          </span>
+          <span class="nav-label">Sound Lab</span>
+        </button>
+
+        <button type="button" class="nav-item" data-view="grammar">
+          <span class="nav-icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"/></svg>
+          </span>
+          <span class="nav-label">Grammar</span>
+        </button>
+
+        <button type="button" class="nav-item" data-view="phrasebook">
+          <span class="nav-icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+          </span>
+          <span class="nav-label">Phrasebook</span>
+        </button>
+      </nav>
+
+      <div class="sidebar-footer">
+        <div class="sidebar-tip">
+          <span class="sidebar-tip-label">Brazil Tip</span>
+          <p id="sidebar-daily-tip">Say <strong lang="pt-BR">Tudo bem?</strong> to greet anyone warmly — and reply <strong lang="pt-BR">Tudo bem!</strong> right back.</p>
+        </div>
+      </div>
+    </aside>
+
+    <!-- Main Workspace -->
+    <div class="main-column">
+      <header class="topbar">
+        <div class="topbar-mobile-brand">
+          <span class="brand-dot" aria-hidden="true"></span>
+          <span class="brand-title-sm">Fala Brasil</span>
+        </div>
+
+        <div class="stats-strip" aria-label="Your learning progress">
+          <div class="stat-pill stat-streak" title="Active day streak">
+            <span aria-hidden="true">🔥</span>
+            <span id="stat-streak-val">0</span>
+            <span class="stat-label-hide">day streak</span>
+          </div>
+
+          <div class="stat-pill stat-xp" title="Total XP earned">
+            <span aria-hidden="true">★</span>
+            <span id="stat-xp-val">0</span>
+            <span>XP</span>
+          </div>
+
+          <div class="daily-goal-chip" title="Today's XP goal">
+            <span class="daily-goal-text" id="stat-daily-text">0 / 50 XP today</span>
+            <div class="daily-goal-track" role="progressbar" aria-label="Daily XP goal progress" aria-valuemin="0" aria-valuemax="50" aria-valuenow="0" id="stat-daily-bar">
+              <div class="daily-goal-fill" id="stat-daily-fill" style="width: 0%"></div>
+            </div>
+          </div>
+
+          <button type="button" class="btn-icon-outline" id="toggle-sfx-btn" aria-label="Toggle sound effects" aria-pressed="true" title="Sound effects On">
+            <span aria-hidden="true">🔔</span>
+          </button>
+
+          <button type="button" class="btn btn-soft-teal btn-sm topbar-playbook-btn" id="open-playbook-btn" aria-label="Open Learning Hacks Playbook" title="Learning Science & Hacks Playbook">
+            <span aria-hidden="true">🎓</span>
+            <span class="playbook-btn-label">Hacks</span>
+          </button>
+
+          <button type="button" class="btn-icon-outline" id="open-settings-btn" aria-label="Learning preferences and progress settings">
+            <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+          </button>
+        </div>
+      </header>
+
+      <main id="main-content" class="main-content" tabindex="-1">
+        <!-- Dynamic views rendered here -->
+      </main>
+    </div>
+  </div>
+
+  <!-- Settings Modal -->
+  <div id="settings-modal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="settings-modal-title" hidden>
+    <div class="modal-card">
+      <div class="modal-header">
+        <h2 id="settings-modal-title">Learning Settings</h2>
+        <button type="button" class="btn-icon-outline" id="close-settings-btn" aria-label="Close settings dialog">
+          <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+        </button>
+      </div>
+      <div class="modal-body" id="settings-modal-body"></div>
+    </div>
+  </div>
+
+  <!-- Playbook Modal -->
+  <div id="playbook-modal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="playbook-modal-title" hidden>
+    <div class="modal-card modal-card-wide">
+      <div class="modal-header">
+        <div>
+          <span class="badge badge-teal" style="margin-bottom:4px;">Science-Backed Shortcuts</span>
+          <h2 id="playbook-modal-title">Learning Hacks Playbook</h2>
+        </div>
+        <button type="button" class="btn-icon-outline" id="close-playbook-btn" aria-label="Close playbook dialog">
+          <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+        </button>
+      </div>
+      <div class="modal-body" id="playbook-modal-body"></div>
+    </div>
+  </div>
+
+  <!-- Toast notification -->
+  <div id="toast" class="toast" role="status" aria-live="polite" hidden></div>
+
+  <script defer src="data/curriculum.js"></script>
+  <script defer src="data/homework.js"></script>
+  <script defer src="data/grammar-pack.js"></script>
+  <script defer src="data/stage2-pack.js"></script>
+  <script defer src="data/research-pack.js"></script>
+  <script defer src="js/storage.js"></script>
+  <script defer src="js/audio.js"></script>
+  <script defer src="js/sfx.js"></script>
+  <script defer src="js/grammar-ui.js"></script>
+  <script defer src="js/homework-ui.js"></script>
+  <script defer src="js/fasttrack-ui.js"></script>
+  <script defer src="js/chat-ui.js"></script>
+  <script defer src="js/flashcards-ui.js"></script>
+  <script defer src="js/soundlab-ui.js"></script>
+  <script defer src="js/app.js"></script>
+</body>
+</html>
