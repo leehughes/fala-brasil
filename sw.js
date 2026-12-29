@@ -1,4 +1,4 @@
-const CACHE_NAME = 'fala-brasil-v3';
+const CACHE_NAME = 'fala-brasil-v4';
 const CORE_ASSETS = [
   './',
   './index.html',
@@ -19,6 +19,8 @@ const CORE_ASSETS = [
   './js/chat-ui.js',
   './js/flashcards-ui.js',
   './js/soundlab-ui.js',
+  './js/think-ui.js',
+  './js/arcade-ui.js',
   './js/app.js'
 ];
 
@@ -41,7 +43,6 @@ self.addEventListener('fetch', (event) => {
   const url = new URL(event.request.url);
   if (url.origin !== self.location.origin) return;
 
-  // Network-first so local edits always appear immediately, falling back to cache offline!
   event.respondWith(
     fetch(event.request)
       .then((res) => {

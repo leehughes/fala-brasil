@@ -173,8 +173,22 @@ p {
 .nav-list {
   display: flex;
   flex-direction: column;
-  gap: 6px;
+  gap: 4px;
   flex: 1;
+  overflow-y: auto;
+}
+
+.nav-section-label {
+  font-size: 0.68rem;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--ink-soft);
+  padding: 10px 12px 4px;
+}
+
+.nav-section-label:first-child {
+  padding-top: 2px;
 }
 
 .nav-item {
@@ -2754,8 +2768,358 @@ kbd {
   gap: 14px;
 }
 
+/* =========================================================
+   FALA BRASIL V2 — LIVE HERO HACK, 4 LAUNCH CARDS, THINK IN PT & GAMIFY ARENA
+   ========================================================= */
+.v2-hero-banner {
+  background: linear-gradient(125deg, #074C30 0%, #0D7A4E 50%, #0A5F78 100%);
+  padding: 28px 28px 34px;
+  margin-bottom: 20px;
+}
+
+.v2-hero-grid {
+  grid-template-columns: 1.25fr 1fr;
+  gap: 24px;
+}
+
+.hero-hack-card {
+  background: rgba(8, 32, 24, 0.34);
+  border: 1px solid rgba(255, 255, 255, 0.25);
+  border-radius: 18px;
+  padding: 18px 20px;
+  backdrop-filter: blur(8px);
+}
+
+.hero-hack-en {
+  font-size: 1.05rem;
+  color: rgba(255, 255, 255, 0.92);
+}
+
+.hero-hack-en strong {
+  font-family: var(--font-display);
+  font-size: 1.32rem;
+  color: var(--gold-bright);
+}
+
+.hero-hack-result {
+  margin-top: 8px;
+  padding: 12px 14px;
+  border-radius: 12px;
+  background: rgba(255, 255, 255, 0.12);
+}
+
+.hero-hack-pt {
+  font-family: var(--font-display);
+  font-size: 1.5rem;
+  font-weight: 800;
+  color: #FFFFFF;
+  line-height: 1.2;
+}
+
+.hero-hack-phon {
+  font-family: var(--font-mono);
+  font-size: 0.78rem;
+  color: #FFE492;
+  margin-top: 3px;
+}
+
+.hero-hack-ex {
+  margin-top: 8px;
+  padding-top: 8px;
+  border-top: 1px solid rgba(255, 255, 255, 0.18);
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  font-size: 0.82rem;
+  color: rgba(255, 255, 255, 0.92);
+}
+
+.v2-launch-grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 14px;
+  margin-bottom: 24px;
+}
+
+.v2-launch-card {
+  border-radius: 18px;
+  border: 1px solid var(--border);
+  background: var(--surface);
+  padding: 18px;
+  text-align: left;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  box-shadow: var(--shadow-sm);
+  transition: transform 0.16s ease, box-shadow 0.16s ease, border-color 0.16s ease;
+}
+
+.v2-launch-card:hover {
+  transform: translateY(-3px);
+  box-shadow: var(--shadow-md);
+}
+
+.v2-launch-card.is-think {
+  border-top: 4px solid var(--green);
+  background: linear-gradient(180deg, #F4FBF7 0%, #FFFFFF 45%);
+}
+
+.v2-launch-card.is-gamify {
+  border-top: 4px solid var(--gold-bright);
+  background: linear-gradient(180deg, #FFFBF0 0%, #FFFFFF 45%);
+}
+
+.v2-launch-card.is-rio {
+  border-top: 4px solid var(--teal);
+  background: linear-gradient(180deg, #F0F9FC 0%, #FFFFFF 45%);
+}
+
+.v2-launch-card.is-tutor {
+  border-top: 4px solid var(--coral);
+  background: linear-gradient(180deg, #FFF6F4 0%, #FFFFFF 45%);
+}
+
+.v2-launch-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.v2-launch-icon {
+  font-size: 1.75rem;
+  line-height: 1;
+}
+
+.v2-launch-card h3 {
+  font-size: 1.08rem;
+  font-weight: 800;
+  color: var(--ink);
+}
+
+.v2-launch-card p {
+  font-size: 0.84rem;
+  color: var(--ink-muted);
+  line-height: 1.45;
+  flex: 1;
+}
+
+.v2-launch-cta {
+  font-size: 0.86rem;
+  font-weight: 800;
+  color: var(--green-ink);
+  margin-top: 4px;
+}
+
+/* Think in Portuguese Guided Tracks */
+.v2-spotlight-banner {
+  border-radius: var(--radius-lg);
+  padding: 26px 28px;
+  margin-bottom: 22px;
+  color: #FFFFFF;
+  box-shadow: var(--shadow-md);
+}
+
+.v2-banner-think {
+  background: linear-gradient(130deg, #094E35 0%, #0C6B85 100%);
+}
+
+.v2-spotlight-banner h1 {
+  color: #FFFFFF;
+  font-size: clamp(1.5rem, 2.5vw, 2rem);
+  margin-bottom: 8px;
+}
+
+.think-tracks-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+  gap: 16px;
+}
+
+.think-coach-bubble {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  background: var(--surface-warm);
+  border-left: 4px solid var(--green);
+  border-radius: 0 14px 14px 0;
+  padding: 14px 16px;
+  margin-bottom: 16px;
+  font-size: 0.96rem;
+  color: var(--ink);
+}
+
+.think-formula-box {
+  background: linear-gradient(135deg, var(--green-soft) 0%, var(--teal-soft) 100%);
+  border: 1px solid rgba(11, 110, 70, 0.25);
+  border-radius: 16px;
+  padding: 18px;
+  text-align: center;
+}
+
+.think-formula-row {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.think-chip-en {
+  padding: 6px 14px;
+  border-radius: 10px;
+  background: #FFFFFF;
+  border: 1px solid var(--border-strong);
+  font-weight: 800;
+  font-size: 1.05rem;
+}
+
+.think-arrow {
+  font-weight: 800;
+  color: var(--teal-ink);
+  font-size: 0.88rem;
+}
+
+.think-chip-pt {
+  padding: 6px 16px;
+  border-radius: 10px;
+  background: var(--green);
+  color: #FFFFFF;
+  font-family: var(--font-display);
+  font-weight: 800;
+  font-size: 1.15rem;
+}
+
+.think-speak-stage {
+  background: var(--gold-soft);
+  border: 2px solid #F0D284;
+  border-radius: 16px;
+  padding: 22px;
+  text-align: center;
+}
+
+.think-speak-label {
+  font-size: 0.78rem;
+  font-weight: 800;
+  letter-spacing: 0.06em;
+  color: var(--gold-ink);
+  margin-bottom: 8px;
+}
+
+.think-speak-en {
+  font-family: var(--font-display);
+  font-size: 1.4rem;
+  font-weight: 800;
+  color: var(--ink);
+}
+
+/* Gamify Arena — Alchemist, Speed Match & 24 Hours in Rio */
+.alchemist-stage {
+  background: linear-gradient(135deg, #102B24 0%, #14433B 100%);
+  color: #FFFFFF;
+  border-radius: 18px;
+  padding: 26px 20px;
+  text-align: center;
+}
+
+.alchemist-word {
+  font-family: var(--font-display);
+  font-size: clamp(1.9rem, 3.6vw, 2.6rem);
+  font-weight: 800;
+  color: var(--gold-bright);
+  letter-spacing: -0.02em;
+}
+
+.alchemist-bomb-btn {
+  border-color: #E79F90;
+  background: var(--coral-soft);
+  color: var(--coral-ink);
+}
+
+.alchemist-bomb-btn:hover:not(:disabled) {
+  border-color: var(--coral);
+  background: #FADCD5;
+}
+
+.rio-scene-card {
+  background: linear-gradient(180deg, #E8F6FA 0%, #FBF8F1 100%);
+  border: 1px solid rgba(12, 107, 133, 0.25);
+  border-radius: 18px;
+  padding: 20px;
+}
+
+.rio-scene-loc {
+  font-size: 0.78rem;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: var(--teal-ink);
+}
+
+.match-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 14px;
+}
+
+.match-col {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.match-tile {
+  min-height: 54px;
+  padding: 12px 14px;
+  border-radius: 13px;
+  border: 2px solid var(--border-strong);
+  background: var(--surface);
+  color: var(--ink);
+  font-weight: 800;
+  font-size: 0.96rem;
+  text-align: center;
+  transition: transform 0.1s ease, background 0.12s ease, border-color 0.12s ease, opacity 0.2s ease;
+}
+
+.match-tile:hover:not(:disabled) {
+  border-color: var(--teal);
+  background: var(--teal-soft);
+}
+
+.match-tile.is-selected {
+  border-color: var(--green);
+  background: var(--green-soft);
+  color: var(--green-ink);
+  transform: scale(1.02);
+}
+
+.match-tile.is-wrong {
+  border-color: var(--coral);
+  background: var(--coral-soft);
+  color: var(--coral-ink);
+}
+
+.match-tile.is-cleared {
+  opacity: 0.18;
+  border-style: dashed;
+  background: var(--green-soft);
+  pointer-events: none;
+}
+
 /* Responsive Mobile Layout */
 @media (max-width: 900px) {
+  .nav-section-label {
+    display: none;
+  }
+
+  .v2-launch-grid {
+    grid-template-columns: repeat(2, 1fr);
+  }
+
+  .v2-hero-grid {
+    grid-template-columns: 1fr;
+  }
+
   .app-shell {
     flex-direction: column;
   }

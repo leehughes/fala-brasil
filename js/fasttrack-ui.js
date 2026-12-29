@@ -2469,6 +2469,7 @@
 
   FB.FastTrackUI = {
     renderFastTrackView,
+    renderHacksPanel,
     openMode,
     handleClick,
     handleInput,

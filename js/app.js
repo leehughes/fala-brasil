@@ -57,6 +57,9 @@
     pbUnit: 'all',   // 'all' | unitId
     pbOnlyBookmarked: false,
     pbShowStreet: true,
+    // Today Hero Live Hack Demo state
+    heroHackIdx: 0,
+    heroHackRevealed: false,
     // Settings & Playbook modals
     confirmReset: false,
     lastFocusBeforeModal: null
@@ -193,6 +196,9 @@
     }
     if (FB.FastTrackUI && typeof FB.FastTrackUI.stopTimers === 'function') {
       FB.FastTrackUI.stopTimers();
+    }
+    if (FB.ArcadeUI && typeof FB.ArcadeUI.stopTimers === 'function') {
+      FB.ArcadeUI.stopTimers();
     }
     if (FB.ChatUI && typeof FB.ChatUI.stopStoryAudio === 'function') {
       FB.ChatUI.stopStoryAudio();
@@ -516,51 +522,74 @@
       `;
     }).join('');
 
+    const HERO_HACKS = [
+      { en: 'normally', rule: '-LY → -MENTE', pt: 'normalmente', phonetic: 'nohr-mow-MEHN-chee', tip: 'Final "-te" softens to "chee" in Brazil!', exPt: 'Normalmente eu tomo café da manhã.', exEn: 'Normally I have breakfast.' },
+      { en: 'completely', rule: '-LY → -MENTE', pt: 'completamente', phonetic: 'kohm-pleh-tah-MEHN-chee', tip: '1 rule unlocks 300+ Brazilian adverbs instantly!', exPt: 'Eu entendi completamente!', exEn: 'I understood completely!' },
+      { en: 'opportunity', rule: '-TY → -DADE', pt: 'a oportunidade', phonetic: 'ah oh-pohr-too-nee-DAH-jee', tip: 'Every -dade noun is feminine ("a") and ends in soft "jee"!', exPt: 'Essa oportunidade é incrível!', exEn: 'This opportunity is incredible!' },
+      { en: 'information', rule: '-TION → -ÇÃO', pt: 'a informação', phonetic: 'ah eeng-fohr-mah-SOWNG', tip: 'Nasal "-ção" is always feminine ("a informação")!', exPt: 'Eu preciso de informação, por favor.', exEn: 'I need information, please.' },
+      { en: 'organize', rule: '-IZE → -IZAR', pt: 'organizar', phonetic: 'ohr-gah-nee-ZAHR', tip: 'Pair with "Eu quero" or "Eu vou" — zero conjugation needed!', exPt: 'Eu quero organizar tudo hoje.', exEn: 'I want to organize everything today.' },
+      { en: 'incredible', rule: '-BLE → -VEL', pt: 'incrível', phonetic: 'eeng-KREE-vew', tip: 'Final "L" sounds like "w/oo" — never changes for m/f!', exPt: 'O Rio de Janeiro é incrível!', exEn: 'Rio de Janeiro is incredible!' }
+    ];
+    const hh = HERO_HACKS[ui.heroHackIdx % HERO_HACKS.length];
+    const hourNow = new Date().getHours();
+    const brGreeting = hourNow < 12 ? 'Bom dia!' : hourNow < 18 ? 'Boa tarde!' : 'Boa noite!';
+    const thinkDone = Object.keys(state.thinkCompleted || {}).length;
+    const alchBest = (state.arcade && state.arcade.alchemistBest) || 0;
+    const rioWon = Boolean(state.arcade && state.arcade.rioSurvived);
+
     return `
-      <section class="hero-banner" aria-label="Welcome to Fala Brasil">
-        <div class="hero-grid">
+      <section class="hero-banner v2-hero-banner" aria-label="Welcome to Fala Brasil">
+        <div class="hero-grid v2-hero-grid">
           <div>
-            <div class="hero-eyebrow">🇧🇷 Authentic Brazilian Portuguese (pt-BR)</div>
-            <h1><span lang="pt-BR">Oi!</span> Start speaking real Brazilian Portuguese today.</h1>
+            <div class="hero-eyebrow">🇧🇷 Fala Brasil V2 · Think, Play &amp; Speak pt-BR</div>
+            <h1><span lang="pt-BR">${brGreeting}</span> Stop memorizing isolated words — build real Brazilian Portuguese.</h1>
             <p class="hero-lead">
-              Built for complete beginners: train ear-first Brazilian pronunciation, master 80/20 power chunks, crush false friends, practice interactive dialogues, and lock words into memory with SM-2 spaced repetition.
+              Convert English patterns you already know into <strong>500+ Brazilian words</strong>, play games that wire reflexes, and crush your personal tutor's homework.
             </p>
             <div class="hero-actions">
-              <button type="button" class="btn hero-btn-sun" data-action="go-view" data-target="fasttrack">
-                ⚡ 5-Min Fast-Track Sprint →
+              <button type="button" class="btn hero-btn-sun" data-action="go-view" data-target="think">
+                🧠 Start Think in PT (${thinkDone}/6) →
               </button>
-              <button type="button" class="btn hero-btn-ghost" data-action="study-unit" data-unit-id="${escapeHtml(nextUnit.id)}">
-                📚 ${stats.completedUnitCount === 0 ? `Start Unit 1` : `Continue: ${escapeHtml(nextUnit.title)}`}
+              <button type="button" class="btn hero-btn-ghost" data-action="go-view" data-target="arcade">
+                🎮 Open Gamify Arena
               </button>
               <button type="button" class="btn hero-btn-ghost" data-action="go-view" data-target="homework">
                 📝 My Tutor Homework
               </button>
-              <button type="button" class="btn hero-btn-ghost" data-action="open-playbook">
-                🎓 Learning Hacks Playbook
-              </button>
-              ${stats.dueCount > 0 ? `<button type="button" class="btn hero-btn-ghost" data-action="open-due-cards">Review ${stats.dueCount} Due Cards</button>` : ''}
+              ${stats.dueCount > 0 ? `<button type="button" class="btn hero-btn-ghost" data-action="open-due-cards">Review ${stats.dueCount} Due</button>` : ''}
             </div>
           </div>
 
-          <div class="hero-summary-card" aria-label="Progress snapshot">
-            <div class="hero-summary-grid">
-              <div class="hero-metric">
-                <span class="hero-metric-num">${stats.completedUnitCount}/${CURRICULUM.UNITS.length}</span>
-                <span class="hero-metric-lbl">Units Quizzed</span>
-              </div>
-              <div class="hero-metric">
-                <span class="hero-metric-num">${stats.mastered}/${allVocab.length}</span>
-                <span class="hero-metric-lbl">Phrases Mastered</span>
-              </div>
-              <div class="hero-metric">
-                <span class="hero-metric-num">${stats.dueCount}</span>
-                <span class="hero-metric-lbl">Due for Review</span>
-              </div>
-              <div class="hero-metric">
-                <span class="hero-metric-num">${stats.bookmarkCount}</span>
-                <span class="hero-metric-lbl">Saved Bookmarks</span>
-              </div>
+          <div class="hero-hack-card" aria-label="Try a 15-second Portuguese hack">
+            <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:8px;">
+              <span class="badge badge-gold">⚡ Try a 15-Second Hack</span>
+              <span style="font-size:0.76rem;font-weight:700;color:rgba(255,255,255,0.85);">${(ui.heroHackIdx % HERO_HACKS.length) + 1} / ${HERO_HACKS.length} · ${escapeHtml(hh.rule)}</span>
             </div>
+
+            <div class="hero-hack-en">English: <strong>${escapeHtml(hh.en)}</strong></div>
+
+            ${!ui.heroHackRevealed ? `
+              <p style="font-size:0.84rem;color:rgba(255,255,255,0.88);margin:8px 0 14px;">
+                Apply <strong>${escapeHtml(hh.rule)}</strong> in your head — then tap to hear Brazil!
+              </p>
+              <button type="button" class="btn hero-btn-sun" style="width:100%;" data-action="hero-hack-reveal">
+                ⚡ Transform to Brazilian Portuguese 🔊
+              </button>
+            ` : `
+              <div class="hero-hack-result">
+                <div class="hero-hack-pt" lang="pt-BR">${escapeHtml(hh.pt)}</div>
+                <div class="hero-hack-phon">🗣 ${escapeHtml(hh.phonetic)}</div>
+                <div style="font-size:0.8rem;color:rgba(255,255,255,0.9);margin-top:4px;">${escapeHtml(hh.tip)}</div>
+                <div class="hero-hack-ex">
+                  <strong lang="pt-BR">${escapeHtml(hh.exPt)}</strong>
+                  <span>${escapeHtml(hh.exEn)}</span>
+                </div>
+              </div>
+              <div style="display:flex;gap:8px;margin-top:10px;">
+                <button type="button" class="btn hero-btn-ghost btn-sm" style="flex:1;" data-action="speak" data-text="${escapeHtml(hh.exPt)}">🔊 Hear Sentence</button>
+                <button type="button" class="btn hero-btn-sun btn-sm" style="flex:1;" data-action="hero-hack-next">Next Word →</button>
+              </div>
+            `}
           </div>
         </div>
 
@@ -569,16 +598,59 @@
         </svg>
       </section>
 
-      ${renderDailyQuestCard(stats)}
+      <section class="v2-launch-grid" aria-label="Core Brazilian Portuguese experiences">
+        <button type="button" class="v2-launch-card is-think" data-action="go-view" data-target="think">
+          <div class="v2-launch-top">
+            <span class="v2-launch-icon" aria-hidden="true">🧠</span>
+            <span class="badge badge-green">${thinkDone}/6 Tracks</span>
+          </div>
+          <h3>Think in Portuguese</h3>
+          <p>6 guided Language-Transfer tracks: construct real Brazilian sentences from English with zero rote memorization.</p>
+          <span class="v2-launch-cta">Start Track ${Math.min(6, thinkDone + 1)} →</span>
+        </button>
 
-      ${renderFluencyFocusCard()}
+        <button type="button" class="v2-launch-card is-gamify" data-action="open-arcade-tab" data-arc-tab="alchemist">
+          <div class="v2-launch-top">
+            <span class="v2-launch-icon" aria-hidden="true">⚗️</span>
+            <span class="badge badge-gold">${alchBest > 0 ? `Best ${alchBest} pts` : '🎮 GAMIFY'}</span>
+          </div>
+          <h3>Word Alchemist Arcade</h3>
+          <p>Mutate English into 500 Brazil words against a combo multiplier — and slam Defuse on 💣 False-Friend Bombs!</p>
+          <span class="v2-launch-cta">Play Arcade →</span>
+        </button>
+
+        <button type="button" class="v2-launch-card is-rio" data-action="open-arcade-tab" data-arc-tab="rio">
+          <div class="v2-launch-top">
+            <span class="v2-launch-icon" aria-hidden="true">🌴</span>
+            <span class="badge ${rioWon ? 'badge-green' : 'badge-teal'}">${rioWon ? '🏆 Survivor' : '❤️❤️❤️ 5 Scenes'}</span>
+          </div>
+          <h3>24 Hours in Rio</h3>
+          <p>Survive Galeão Airport, an Ipanema padaria, street directions, Copacabana &amp; dinner with real Brazilian audio.</p>
+          <span class="v2-launch-cta">Enter Rio →</span>
+        </button>
+
+        <button type="button" class="v2-launch-card is-tutor" data-action="go-view" data-target="homework">
+          <div class="v2-launch-top">
+            <span class="v2-launch-icon" aria-hidden="true">📝</span>
+            <span class="badge badge-coral">Personal Tutor</span>
+          </div>
+          <h3>My Tutor Homework</h3>
+          <p>All 47 Ser/Estar blanks, Pronomes, 26 Foods, Crie Frases coach, My Tutor Notes &amp; 1-click Pre-Class Export.</p>
+          <span class="v2-launch-cta">Open Homework →</span>
+        </button>
+      </section>
+
+      ${renderDailyQuestCard(stats)}
 
       <section aria-labelledby="path-heading">
         <div class="section-header">
           <div>
-            <h2 id="path-heading">Beginner Learning Path</h2>
-            <p class="section-sub">${CURRICULUM.UNITS.length} progressive units covering ${CURRICULUM.ALL_ITEMS.length} essential Brazilian phrases — study ear-first, spot 80/20 power chunks, then test yourself.</p>
+            <h2 id="path-heading">12-Unit Beginner Phrase Library</h2>
+            <p class="section-sub">${CURRICULUM.UNITS.length} units (${stats.mastered}/${allVocab.length} practiced) — study ear-first, spot 80/20 power chunks, then test yourself.</p>
           </div>
+          <button type="button" class="btn btn-soft-teal btn-sm" data-action="open-arcade-tab" data-arc-tab="match">
+            ⚡ Play 60s Speed Match
+          </button>
         </div>
         <div class="units-grid">
           ${unitsHtml}
@@ -1567,17 +1639,47 @@
         <span class="freeze-pill">🧊 ${freezes} / 2 ready</span>
       </div>
 
-      <div class="setting-row">
-        <div>
-          <div style="font-weight:800;">Brazilian Audio Voice</div>
-          <div style="font-size:0.84rem;color:var(--ink-muted);">${escapeHtml(voice.label)}</div>
-          <div style="font-size:0.78rem;color:var(--teal-ink);margin-top:3px;">
-            macOS Tip: Enable free <strong>Luciana (Enhanced)</strong> or <strong>Felipe (Enhanced)</strong> in System Settings → Accessibility → Spoken Content → Portuguese (Brazil) for ultra-natural audio!
+      <div class="setting-row" style="flex-direction:column;align-items:stretch;gap:10px;">
+        <div style="display:flex;align-items:flex-start;justify-content:space-between;gap:10px;flex-wrap:wrap;">
+          <div>
+            <div style="font-weight:800;">🔊 Brazilian Portuguese Voice Quality</div>
+            <div style="font-size:0.84rem;color:var(--ink-muted);margin-top:2px;">
+              Active: <strong>${escapeHtml(voice.label)}</strong>
+              ${voice.quality === 'studio'
+                ? '<span class="badge badge-green" style="margin-left:6px;">★ Studio / Cloud</span>'
+                : voice.quality === 'enhanced'
+                ? '<span class="badge badge-teal" style="margin-left:6px;">Enhanced</span>'
+                : '<span class="badge badge-coral" style="margin-left:6px;">Basic Compact Voice</span>'}
+            </div>
           </div>
+          <button type="button" class="btn btn-soft-teal btn-sm" data-action="speak" data-text="Oi! Tudo bem? Normalmente eu gosto muito de pão de queijo e café!">
+            Test Voice 🔊
+          </button>
         </div>
-        <button type="button" class="btn btn-soft-teal btn-sm" data-action="speak" data-text="Olá! Bem-vindo ao Fala Brasil!">
-          Test Voice
-        </button>
+
+        ${(() => {
+          const voices = typeof Audio.getAvailablePortugueseVoices === 'function' ? Audio.getAvailablePortugueseVoices() : [];
+          const storedName = typeof Audio.getStoredVoiceName === 'function' ? Audio.getStoredVoiceName() : '';
+          const hasGemini = Boolean((() => { try { return root.localStorage.getItem('fala_brasil_gemini_key_v1'); } catch (_e) { return ''; } })());
+          const neuralOn = typeof Audio.isNeuralTtsEnabled === 'function' && Audio.isNeuralTtsEnabled();
+          return `
+            <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;">
+              <label for="voice-picker-select" class="form-label">Browser Voice:</label>
+              <select id="voice-picker-select" class="select-input" style="flex:1;min-width:210px;">
+                <option value="" ${!storedName ? 'selected' : ''}>Auto-Pick Highest Quality (${voices[0] ? `${escapeHtml(voices[0].name)} · ${escapeHtml(voices[0].tier)}` : 'Default'})</option>
+                ${voices.map((v) => `<option value="${escapeHtml(v.name)}" ${storedName === v.name ? 'selected' : ''}>${escapeHtml(v.name)} (${escapeHtml(v.lang)} · ${escapeHtml(v.tier)})</option>`).join('')}
+              </select>
+            </div>
+            <div style="background:var(--surface-warm);border:1px solid var(--border);border-radius:12px;padding:11px 13px;font-size:0.8rem;color:var(--ink-muted);">
+              <strong>Want a human-grade Brazilian voice?</strong><br>
+              1. <strong>Free on Chrome:</strong> Auto-picks <em>Google português do Brasil</em> (much warmer than basic macOS Luciana).<br>
+              2. <strong>Free on Mac (offline!):</strong> Open <em>System Settings → Accessibility → Spoken Content → System Voice → Manage Voices → Portuguese (Brazil)</em> and download <strong>Luciana (Premium)</strong> or <strong>Felipe (Enhanced)</strong>, then reload.<br>
+              3. <strong>Studio Neural Voice (Gemini Aoede):</strong> ${hasGemini
+                ? `<button type="button" class="toggle-chip" style="min-height:34px;padding:4px 10px;margin-top:6px;" data-action="settings-toggle-neural" aria-pressed="${neuralOn ? 'true' : 'false'}">${neuralOn ? '★ Studio Neural Voice ON' : 'Studio Neural Voice OFF'}</button>`
+                : 'Add a free Gemini API key in <em>Conversar → Optional Live AI</em> to unlock hyper-natural neural Brazilian audio across the whole app!'}
+            </div>
+          `;
+        })()}
       </div>
 
       <div class="setting-row">
@@ -1657,6 +1759,8 @@
 
     let html = '';
     if (ui.view === 'learn') html = renderLearnView();
+    else if (ui.view === 'think' && FB.ThinkUI) html = FB.ThinkUI.renderThinkView();
+    else if (ui.view === 'arcade' && FB.ArcadeUI) html = FB.ArcadeUI.renderArcadeView();
     else if (ui.view === 'fasttrack' && FB.FastTrackUI) html = FB.FastTrackUI.renderFastTrackView();
     else if (ui.view === 'homework' && FB.HomeworkUI) html = FB.HomeworkUI.renderHomeworkView();
     else if (ui.view === 'unit-study') html = renderUnitStudyView();
@@ -1731,6 +1835,31 @@
 
     if (action === 'go-view') {
       setView(btn.dataset.target || 'learn');
+      return;
+    }
+
+    if (action === 'open-arcade-tab') {
+      if (FB.ArcadeUI && typeof FB.ArcadeUI.openTab === 'function') {
+        FB.ArcadeUI.openTab(btn.dataset.arcTab || 'alchemist');
+      }
+      setView('arcade');
+      return;
+    }
+
+    if (action === 'hero-hack-reveal') {
+      ui.heroHackRevealed = true;
+      const HERO_WORDS = ['normalmente', 'completamente', 'a oportunidade', 'a informação', 'organizar', 'incrível'];
+      const spoken = HERO_WORDS[ui.heroHackIdx % HERO_WORDS.length];
+      playSfx('playCorrect');
+      Audio.speak(spoken);
+      render();
+      return;
+    }
+
+    if (action === 'hero-hack-next') {
+      ui.heroHackIdx = (ui.heroHackIdx + 1) % 6;
+      ui.heroHackRevealed = false;
+      render();
       return;
     }
 
@@ -2055,6 +2184,16 @@
       return;
     }
 
+    if (action === 'settings-toggle-neural') {
+      if (typeof Audio.isNeuralTtsEnabled === 'function' && typeof Audio.setNeuralTtsEnabled === 'function') {
+        const next = !Audio.isNeuralTtsEnabled();
+        Audio.setNeuralTtsEnabled(next);
+        renderSettingsModal();
+        showToast(next ? 'Studio Neural Brazilian Voice ON ★' : 'Using ranked Browser Voice');
+      }
+      return;
+    }
+
     if (action === 'export-backup') {
       const json = Storage.exportBackupJson();
       const blob = new Blob([json], { type: 'application/json' });
@@ -2157,6 +2296,13 @@
         Storage.setDailyGoal(Number(e.target.value));
         updateChrome();
         showToast(`Daily goal set to ${e.target.value} XP`);
+      } else if (e.target && e.target.id === 'voice-picker-select') {
+        if (typeof Audio.setPreferredVoiceName === 'function') {
+          Audio.setPreferredVoiceName(e.target.value);
+          renderSettingsModal();
+          Audio.speak('Oi! Tudo bem? Bem-vindo ao Fala Brasil!');
+          showToast(e.target.value ? `Voice set to ${e.target.value}` : 'Voice set to Auto-Pick Best');
+        }
       } else if (e.target && e.target.id === 'fc-default-mode-select') {
         Storage.updatePreference('flashcardMode', e.target.value || 'standard');
         showToast(`Default flashcard mode: ${e.target.value}`);
@@ -2184,6 +2330,16 @@
     // Global delegated clicks inside main content
     const main = document.getElementById('main-content');
     main?.addEventListener('click', (e) => {
+      const tkBtn = e.target.closest('[data-tk-action]');
+      if (tkBtn && FB.ThinkUI) {
+        FB.ThinkUI.handleClick(tkBtn, helpers);
+        return;
+      }
+      const arcBtn = e.target.closest('[data-arc-action]');
+      if (arcBtn && FB.ArcadeUI) {
+        FB.ArcadeUI.handleClick(arcBtn, helpers);
+        return;
+      }
       const fcBtn = e.target.closest('[data-fc-action], [data-fc-filter]');
       if (fcBtn && FlashcardsUI) {
         FlashcardsUI.handleClick(fcBtn, helpers);
@@ -2222,7 +2378,7 @@
     main?.addEventListener('input', (e) => {
       const target = e.target;
       if (!target) return;
-      if (ui.view === 'fasttrack' && FB.FastTrackUI && typeof FB.FastTrackUI.handleInput === 'function') {
+      if ((ui.view === 'fasttrack' || ui.view === 'arcade') && FB.FastTrackUI && typeof FB.FastTrackUI.handleInput === 'function') {
         if (FB.FastTrackUI.handleInput(target, helpers)) return;
       }
       if (FB.ChatUI && FB.ChatUI.handleInput(target)) return;

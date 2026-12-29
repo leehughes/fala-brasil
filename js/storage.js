@@ -69,6 +69,13 @@
         minimalPairTotal: 0,
         connectedChecked: {}  // id -> true
       },
+      thinkCompleted: {},     // trackId -> true
+      arcade: {
+        alchemistBest: 0,
+        matchBest: 0,
+        rioSurvived: false,
+        bombsDefusedTotal: 0
+      },
       comboBest: 0
     };
   }
@@ -149,6 +156,8 @@
         minimalPairTotal: Number(parsedSoundLab.minimalPairTotal) || 0,
         connectedChecked: { ...(parsedSoundLab.connectedChecked || {}) }
       },
+      thinkCompleted: { ...(parsed.thinkCompleted || {}) },
+      arcade: { ...base.arcade, ...((parsed.arcade && typeof parsed.arcade === 'object') ? parsed.arcade : {}) },
       comboBest:
         typeof parsed.comboBest === 'number' && !Number.isNaN(parsed.comboBest)
           ? Math.max(0, parsed.comboBest)
@@ -705,6 +714,43 @@
     return (allItems || []).filter((item) => state.srs[item.id] && state.srs[item.id].lapses >= 2);
   }
 
+  function markThinkTrackDone(trackId) {
+    touchActivity();
+    state.thinkCompleted = state.thinkCompleted || {};
+    const first = !state.thinkCompleted[trackId];
+    state.thinkCompleted[trackId] = true;
+    const earned = first ? 25 : 10;
+    state.xp += earned;
+    state.dailyXp += earned;
+    applyQuestStepInternal('drillDone');
+    save();
+    return earned;
+  }
+
+  function recordArcadeScore(metricKey, score, xpEarned, bombsDefused = 0) {
+    touchActivity();
+    state.arcade = state.arcade || { alchemistBest: 0, matchBest: 0, rioSurvived: false, bombsDefusedTotal: 0 };
+    if (score > (state.arcade[metricKey] || 0)) state.arcade[metricKey] = score;
+    if (bombsDefused > 0) state.arcade.bombsDefusedTotal = (state.arcade.bombsDefusedTotal || 0) + bombsDefused;
+    const xp = Math.max(5, Number(xpEarned) || 15);
+    state.xp += xp;
+    state.dailyXp += xp;
+    applyQuestStepInternal('drillDone');
+    save();
+    return xp;
+  }
+
+  function recordRioSurvived() {
+    touchActivity();
+    state.arcade = state.arcade || { alchemistBest: 0, matchBest: 0, rioSurvived: false, bombsDefusedTotal: 0 };
+    state.arcade.rioSurvived = true;
+    state.xp += 35;
+    state.dailyXp += 35;
+    applyQuestStepInternal('speakDone');
+    save();
+    return 35;
+  }
+
   FB.Storage = {
     getState: () => state,
     subscribe: (fn) => {
@@ -738,6 +784,9 @@
     markConnectedSpeech,
     recordCombo,
     getQuestStatus,
-    getLeeches
+    getLeeches,
+    markThinkTrackDone,
+    recordArcadeScore,
+    recordRioSurvived
   };
 })(window);
